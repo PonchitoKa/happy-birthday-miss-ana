@@ -175,22 +175,36 @@
 
 <script>
     let isPaused = false;
+    document.documentElement.style.visibility = 'hidden';
 
     async function checkSiteStatus() {
       try {
-        const res = await fetch('https://raw.githubusercontent.com/PonchitoKa/happy-birthday-miss-ana/main/status.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch('https://api.github.com/repos/PonchitoKa/happy-birthday-miss-ana/contents/status.json?t=' + Date.now(), {
+          headers: { 'Accept': 'application/vnd.github.raw+json' },
+          cache: 'no-store'
+        });
         const data = await res.json();
 
-        if (data.status === 'paused' && !isPaused) {
-          isPaused = true;
-          document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:white;background:#111;margin:0;"><h2>Sitio pausado</h2></div>';
-        } else if (data.status === 'active' && isPaused) {
-          window.location.reload();
+        if (data.status === 'paused') {
+          if (!isPaused) {
+            isPaused = true;
+            document.body.innerHTML = '<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;color:white;background:#111;margin:0;"><h2>Sitio pausado</h2></div>';
+          }
+          document.documentElement.style.visibility = 'visible';
+        } else if (data.status === 'active') {
+          if (isPaused) {
+            window.location.reload();
+            return;
+          }
+          document.documentElement.style.visibility = 'visible';
         }
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.style.visibility = 'visible';
+      }
     }
 
-    setInterval(checkSiteStatus, 2000);
+    checkSiteStatus();
+    setInterval(checkSiteStatus, 2500);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkSiteStatus();
     });
