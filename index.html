@@ -178,7 +178,7 @@
 
     async function checkSiteStatus() {
       try {
-        const res = await fetch('./status.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch('https://raw.githubusercontent.com/PonchitoKa/happy-birthday-miss-ana/main/status.json?t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
 
         if (data.status === 'paused' && !isPaused) {
@@ -190,7 +190,7 @@
       } catch (e) {}
     }
 
-    setInterval(checkSiteStatus, 3000);
+    setInterval(checkSiteStatus, 2000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkSiteStatus();
     });
